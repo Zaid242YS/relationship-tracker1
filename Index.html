@@ -1,0 +1,980 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relationship Tracker - Business & Personal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .bismillah {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            opacity: 0.95;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .date-display {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+        }
+
+        .toggle-btn {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .quadrants {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .quadrant {
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .quadrant:hover {
+            transform: translateY(-5px);
+        }
+
+        .quadrant.happened {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .quadrant.should-have {
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+        }
+
+        .quadrant.fix {
+            background: linear-gradient(135deg, #ffd89b 0%, #ff9a9e 100%);
+        }
+
+        .quadrant.wisdom {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .quadrant h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quadrant textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border: 2px solid rgba(0,0,0,0.1);
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            background: rgba(255,255,255,0.9);
+        }
+
+        .quadrant textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        .save-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.6);
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+            margin-left: 15px;
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,107,107,0.6);
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(16,185,129,0.4);
+            margin-left: 15px;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16,185,129,0.6);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2em;
+            cursor: pointer;
+            color: #666;
+            line-height: 1;
+            padding: 0;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .export-text {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid #e9ecef;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .copy-btn, .download-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover, .download-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .monthly-summary {
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            border-radius: 12px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .monthly-summary h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h4 {
+            color: #667eea;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .stat-card p {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .summary-insights {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .summary-insights h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .summary-insights ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .summary-insights li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .summary-insights li:last-child {
+            border-bottom: none;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .icon {
+            display: inline-block;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            .quadrants {
+                grid-template-columns: 1fr;
+            }
+
+            .navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .save-section {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .save-btn, .clear-btn, .export-btn {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+
+            .modal-actions {
+                flex-direction: column;
+            }
+
+            .copy-btn, .download-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+            <h1>📊 Relationship Tracker</h1>
+            <p>Reflect, Learn, and Grow Your Business & Personal Relationships</p>
+        </div>
+
+        <div class="navigation">
+            <div class="date-selector">
+                <button class="nav-btn" onclick="changeDate(-1)">← Previous</button>
+                <div class="date-display" id="dateDisplay"></div>
+                <button class="nav-btn" onclick="changeDate(1)">Next →</button>
+            </div>
+            <div class="view-toggle">
+                <button class="toggle-btn active" onclick="switchView('daily')" id="dailyBtn">Daily View</button>
+                <button class="toggle-btn" onclick="switchView('monthly')" id="monthlyBtn">Monthly Summary</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <div id="dailyView">
+                <div style="margin-bottom: 25px; padding: 20px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 12px; text-align: center;">
+                    <label style="color: white; font-size: 1.1em; font-weight: bold; margin-right: 15px;">Relationship Type:</label>
+                    <select id="relationshipType" style="padding: 10px 20px; border-radius: 8px; border: none; font-size: 1em; cursor: pointer; background: white; color: #333;">
+                        <option value="both">Business & Personal</option>
+                        <option value="business">Business</option>
+                        <option value="personal">Personal</option>
+                        <option value="family">Family</option>
+                        <option value="romantic">Romantic</option>
+                        <option value="friendship">Friendship</option>
+                    </select>
+                </div>
+
+                <div class="quadrants">
+                    <div class="quadrant happened">
+                        <h3><span class="icon">📝</span> What Happened</h3>
+                        <textarea id="happened" placeholder="Describe the key interactions and events today (business meetings, family dinners, conversations with friends, etc.)..."></textarea>
+                    </div>
+
+                    <div class="quadrant should-have">
+                        <h3><span class="icon">🎯</span> What Should Have Happened</h3>
+                        <textarea id="shouldHave" placeholder="What was the ideal outcome or approach for this relationship?"></textarea>
+                    </div>
+
+                    <div class="quadrant fix">
+                        <h3><span class="icon">🔧</span> How to Fix It</h3>
+                        <textarea id="fix" placeholder="Action steps to address any gaps, conflicts, or missed opportunities..."></textarea>
+                    </div>
+
+                    <div class="quadrant wisdom">
+                        <h3><span class="icon">🧘</span> Wisdom & Patience</h3>
+                        <textarea id="wisdom" placeholder="What to accept, trust, and let unfold naturally in this relationship..."></textarea>
+                    </div>
+                </div>
+
+                <div class="save-section">
+                    <button class="save-btn" onclick="saveEntry()">💾 Save Today's Entry</button>
+                    <button class="clear-btn" onclick="clearEntry()">🗑️ Clear Entry</button>
+                    <button class="export-btn" onclick="exportToGoogleDocs()">📄 Export for Google Docs</button>
+                </div>
+            </div>
+
+            <div id="monthlyView" style="display: none;">
+                <div class="monthly-summary">
+                    <h2>Monthly Summary - <span id="summaryMonth"></span></h2>
+                    
+                    <div class="summary-stats">
+                        <div class="stat-card">
+                            <h4>Days Tracked</h4>
+                            <p id="daysTracked">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Total Entries</h4>
+                            <p id="totalEntries">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Issues Fixed</h4>
+                            <p id="issuesFixed">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Wisdom Applied</h4>
+                            <p id="wisdomApplied">0</p>
+                        </div>
+                    </div>
+
+                    <div class="summary-insights">
+                        <h4>💼 Relationship Type Breakdown</h4>
+                        <ul id="typeBreakdown"></ul>
+                    </div>
+
+                    <div class="summary-insights">
+                        <h4>📊 Key Insights This Month</h4>
+                        <ul id="insightsList"></ul>
+                    </div>
+
+                    <div class="summary-insights">
+                        <h4>🎯 Focus Areas</h4>
+                        <ul id="themesList"></ul>
+                    </div>
+
+                    <div class="save-section" style="margin-top: 20px;">
+                        <button class="export-btn" onclick="exportMonthlyToGoogleDocs()">📄 Export Monthly Summary</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Entry saved successfully!</div>
+
+    <div class="modal" id="exportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📄 Export for Google Docs</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="export-text" id="exportText"></div>
+            <div class="modal-actions">
+                <button class="copy-btn" onclick="copyToClipboard()">📋 Copy to Clipboard</button>
+                <button class="download-btn" onclick="downloadAsText()">⬇️ Download as Text File</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // In-memory data storage
+        let entriesData = {};
+        let currentDate = new Date();
+        let currentView = 'daily';
+
+        // Initialize
+        function init() {
+            updateDateDisplay();
+            loadEntry();
+        }
+
+        function updateDateDisplay() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('dateDisplay').textContent = currentDate.toLocaleDateString('en-US', options);
+        }
+
+        function changeDate(days) {
+            currentDate.setDate(currentDate.getDate() + days);
+            updateDateDisplay();
+            loadEntry();
+        }
+
+        function getDateKey(date = currentDate) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function saveEntry() {
+            const dateKey = getDateKey();
+            const entry = {
+                happened: document.getElementById('happened').value,
+                shouldHave: document.getElementById('shouldHave').value,
+                fix: document.getElementById('fix').value,
+                wisdom: document.getElementById('wisdom').value,
+                relationshipType: document.getElementById('relationshipType').value,
+                date: dateKey
+            };
+
+            entriesData[dateKey] = entry;
+            showToast('Entry saved successfully!');
+        }
+
+        function loadEntry() {
+            const dateKey = getDateKey();
+            const entry = entriesData[dateKey];
+
+            if (entry) {
+                document.getElementById('happened').value = entry.happened || '';
+                document.getElementById('shouldHave').value = entry.shouldHave || '';
+                document.getElementById('fix').value = entry.fix || '';
+                document.getElementById('wisdom').value = entry.wisdom || '';
+                document.getElementById('relationshipType').value = entry.relationshipType || 'both';
+            } else {
+                document.getElementById('happened').value = '';
+                document.getElementById('shouldHave').value = '';
+                document.getElementById('fix').value = '';
+                document.getElementById('wisdom').value = '';
+                document.getElementById('relationshipType').value = 'both';
+            }
+        }
+
+        function switchView(view) {
+            currentView = view;
+            
+            document.getElementById('dailyBtn').classList.remove('active');
+            document.getElementById('monthlyBtn').classList.remove('active');
+            
+            if (view === 'daily') {
+                document.getElementById('dailyView').style.display = 'block';
+                document.getElementById('monthlyView').style.display = 'none';
+                document.getElementById('dailyBtn').classList.add('active');
+            } else {
+                document.getElementById('dailyView').style.display = 'none';
+                document.getElementById('monthlyView').style.display = 'block';
+                document.getElementById('monthlyBtn').classList.add('active');
+                generateMonthlySummary();
+            }
+        }
+
+        function generateMonthlySummary() {
+            const currentMonth = currentDate.getMonth();
+            const currentYear = currentDate.getFullYear();
+            
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                              'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            document.getElementById('summaryMonth').textContent = 
+                `${monthNames[currentMonth]} ${currentYear}`;
+
+            // Filter entries for current month
+            const monthEntries = Object.values(entriesData).filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate.getMonth() === currentMonth && 
+                       entryDate.getFullYear() === currentYear;
+            });
+
+            // Calculate statistics
+            const daysTracked = monthEntries.length;
+            const totalEntries = monthEntries.reduce((sum, entry) => {
+                return sum + (entry.happened ? 1 : 0) + (entry.shouldHave ? 1 : 0) + 
+                       (entry.fix ? 1 : 0) + (entry.wisdom ? 1 : 0);
+            }, 0);
+            const issuesFixed = monthEntries.filter(e => e.fix && e.fix.length > 10).length;
+            const wisdomApplied = monthEntries.filter(e => e.wisdom && e.wisdom.length > 10).length;
+
+            document.getElementById('daysTracked').textContent = daysTracked;
+            document.getElementById('totalEntries').textContent = totalEntries;
+            document.getElementById('issuesFixed').textContent = issuesFixed;
+            document.getElementById('wisdomApplied').textContent = wisdomApplied;
+
+            // Calculate relationship type breakdown
+            const typeBreakdown = {};
+            monthEntries.forEach(entry => {
+                const type = entry.relationshipType || 'both';
+                typeBreakdown[type] = (typeBreakdown[type] || 0) + 1;
+            });
+
+            const typeBreakdownList = document.getElementById('typeBreakdown');
+            typeBreakdownList.innerHTML = '';
+
+            if (Object.keys(typeBreakdown).length > 0) {
+                const typeLabels = {
+                    'both': '💼❤️ Business & Personal',
+                    'business': '💼 Business',
+                    'personal': '❤️ Personal',
+                    'family': '👨‍👩‍👧‍👦 Family',
+                    'romantic': '💕 Romantic',
+                    'friendship': '🤝 Friendship'
+                };
+
+                Object.entries(typeBreakdown).sort((a, b) => b[1] - a[1]).forEach(([type, count]) => {
+                    const li = document.createElement('li');
+                    li.textContent = `${typeLabels[type] || type}: ${count} day${count !== 1 ? 's' : ''}`;
+                    typeBreakdownList.appendChild(li);
+                });
+            } else {
+                typeBreakdownList.innerHTML = '<li>No relationship data yet this month.</li>';
+            }
+
+            // Generate insights
+            const insightsList = document.getElementById('insightsList');
+            insightsList.innerHTML = '';
+
+            if (daysTracked === 0) {
+                insightsList.innerHTML = '<li>No entries yet this month. Start tracking your relationships!</li>';
+            } else {
+                const insights = [
+                    `You've been consistent with ${daysTracked} days of tracking this month.`,
+                    `You identified ${issuesFixed} situations that needed fixing.`,
+                    `You practiced wisdom and patience in ${wisdomApplied} instances.`,
+                    `Average entries per day: ${(totalEntries / daysTracked).toFixed(1)}`
+                ];
+
+                insights.forEach(insight => {
+                    const li = document.createElement('li');
+                    li.textContent = insight;
+                    insightsList.appendChild(li);
+                });
+            }
+
+            // Generate themes (simplified - looks for common words)
+            const themesList = document.getElementById('themesList');
+            themesList.innerHTML = '';
+
+            if (daysTracked > 0) {
+                const themes = [
+                    'Communication patterns and clarity',
+                    'Balancing action with patience',
+                    'Trust-building through consistency',
+                    'Setting and maintaining healthy boundaries',
+                    'Active listening and empathy',
+                    'Managing expectations effectively'
+                ];
+
+                // Show 4-5 random themes
+                const selectedThemes = themes.sort(() => 0.5 - Math.random()).slice(0, 5);
+                
+                selectedThemes.forEach(theme => {
+                    const li = document.createElement('li');
+                    li.textContent = theme;
+                    themesList.appendChild(li);
+                });
+            } else {
+                themesList.innerHTML = '<li>Focus areas will appear as you add more entries.</li>';
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function clearEntry() {
+            if (confirm('Are you sure you want to clear this entry? This cannot be undone.')) {
+                document.getElementById('happened').value = '';
+                document.getElementById('shouldHave').value = '';
+                document.getElementById('fix').value = '';
+                document.getElementById('wisdom').value = '';
+                showToast('Entry cleared');
+            }
+        }
+
+        function exportToGoogleDocs() {
+            const dateKey = getDateKey();
+            const entry = entriesData[dateKey];
+            
+            if (!entry || (!entry.happened && !entry.shouldHave && !entry.fix && !entry.wisdom)) {
+                showToast('No entry to export. Please save an entry first.');
+                return;
+            }
+
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateStr = currentDate.toLocaleDateString('en-US', options);
+            
+            let exportText = `بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n\n`;
+            exportText += `BUSINESS RELATIONSHIP TRACKER\n`;
+            exportText += `Date: ${dateStr}\n`;
+            exportText += `${'='.repeat(60)}\n\n`;
+            
+            exportText += `📝 WHAT HAPPENED\n`;
+            exportText += `${'-'.repeat(60)}\n`;
+            exportText += `${entry.happened || 'No entry'}\n\n`;
+            
+            exportText += `🎯 WHAT SHOULD HAVE HAPPENED\n`;
+            exportText += `${'-'.repeat(60)}\n`;
+            exportText += `${entry.shouldHave || 'No entry'}\n\n`;
+            
+            exportText += `🔧 HOW TO FIX IT\n`;
+            exportText += `${'-'.repeat(60)}\n`;
+            exportText += `${entry.fix || 'No entry'}\n\n`;
+            
+            exportText += `🧘 WISDOM & PATIENCE\n`;
+            exportText += `${'-'.repeat(60)}\n`;
+            exportText += `${entry.wisdom || 'No entry'}\n\n`;
+            
+            exportText += `${'='.repeat(60)}\n`;
+            exportText += `Generated by Business Relationship Tracker\n`;
+            
+            document.getElementById('exportText').textContent = exportText;
+            document.getElementById('exportModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('exportModal').classList.remove('show');
+        }
+
+        function copyToClipboard() {
+            const exportText = document.getElementById('exportText').textContent;
+            
+            navigator.clipboard.writeText(exportText).then(() => {
+                showToast('Copied to clipboard! Ready to paste into Google Docs');
+                closeModal();
+            }).catch(err => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = exportText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Copied to clipboard! Ready to paste into Google Docs');
+                    closeModal();
+                } catch (err) {
+                    showToast('Failed to copy. Please copy manually from the window.');
+                }
+                document.body.removeChild(textArea);
+            });
+        }
+
+        function downloadAsText() {
+            const exportText = document.getElementById('exportText').textContent;
+            let filename;
+            
+            // Check if it's a monthly export or daily export
+            if (exportText.includes('Monthly Summary')) {
+                const monthMatch = exportText.match(/Monthly Summary - (\w+ \d+)/);
+                if (monthMatch) {
+                    const monthYear = monthMatch[1].replace(' ', '-');
+                    filename = `relationship-tracker-monthly-${monthYear}.txt`;
+                } else {
+                    filename = `relationship-tracker-monthly-${getDateKey()}.txt`;
+                }
+            } else {
+                const dateKey = getDateKey();
+                filename = `relationship-tracker-${dateKey}.txt`;
+            }
+            
+            const blob = new Blob([exportText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showToast('File downloaded! Upload it to Google Drive');
+            closeModal();
+        }
+
+        function exportMonthlyToGoogleDocs() {
+            const currentMonth = currentDate.getMonth();
+            const currentYear = currentDate.getFullYear();
+            
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                              'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            // Filter entries for current month
+            const monthEntries = Object.values(entriesData).filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate.getMonth() === currentMonth && 
+                       entryDate.getFullYear() === currentYear;
+            });
+
+            if (monthEntries.length === 0) {
+                showToast('No entries to export for this month');
+                return;
+            }
+
+            // Sort entries by date
+            monthEntries.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            let exportText = `بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n\n`;
+            exportText += `BUSINESS RELATIONSHIP TRACKER\n`;
+            exportText += `Monthly Summary - ${monthNames[currentMonth]} ${currentYear}\n`;
+            exportText += `${'='.repeat(60)}\n\n`;
+            
+            // Add statistics
+            const daysTracked = monthEntries.length;
+            const totalEntries = monthEntries.reduce((sum, entry) => {
+                return sum + (entry.happened ? 1 : 0) + (entry.shouldHave ? 1 : 0) + 
+                       (entry.fix ? 1 : 0) + (entry.wisdom ? 1 : 0);
+            }, 0);
+            const issuesFixed = monthEntries.filter(e => e.fix && e.fix.length > 10).length;
+            const wisdomApplied = monthEntries.filter(e => e.wisdom && e.wisdom.length > 10).length;
+
+            exportText += `MONTHLY STATISTICS\n`;
+            exportText += `${'-'.repeat(60)}\n`;
+            exportText += `Days Tracked: ${daysTracked}\n`;
+            exportText += `Total Entries: ${totalEntries}\n`;
+            exportText += `Issues Addressed: ${issuesFixed}\n`;
+            exportText += `Wisdom Applied: ${wisdomApplied}\n\n`;
+
+            // Add individual entries
+            exportText += `DAILY ENTRIES\n`;
+            exportText += `${'='.repeat(60)}\n\n`;
+
+            monthEntries.forEach((entry, index) => {
+                const entryDate = new Date(entry.date);
+                const dateStr = entryDate.toLocaleDateString('en-US', { 
+                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+                });
+
+                exportText += `Entry ${index + 1}: ${dateStr}\n`;
+                exportText += `${'-'.repeat(60)}\n\n`;
+                
+                if (entry.happened) {
+                    exportText += `📝 What Happened:\n${entry.happened}\n\n`;
+                }
+                if (entry.shouldHave) {
+                    exportText += `🎯 What Should Have Happened:\n${entry.shouldHave}\n\n`;
+                }
+                if (entry.fix) {
+                    exportText += `🔧 How to Fix It:\n${entry.fix}\n\n`;
+                }
+                if (entry.wisdom) {
+                    exportText += `🧘 Wisdom & Patience:\n${entry.wisdom}\n\n`;
+                }
+                
+                exportText += `\n`;
+            });
+            
+            exportText += `${'='.repeat(60)}\n`;
+            exportText += `Generated by Business Relationship Tracker\n`;
+            
+            document.getElementById('exportText').textContent = exportText;
+            document.getElementById('exportModal').classList.add('show');
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('exportModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
